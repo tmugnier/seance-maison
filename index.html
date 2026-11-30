@@ -393,7 +393,12 @@ nav button[aria-selected="true"] svg { animation: pop .3s ease-out; }
 </defs></svg>
 
 <div id="timer" hidden data-phase="prep">
-  <div class="t-top"><span id="t-seance">Pecs</span><span id="t-round">Tour 1/2</span></div>
+  <div class="t-top"><span id="t-seance">Pecs</span><span class="t-opts"><button id="t-vol" class="t-music" aria-expanded="false">🔊 Volume</button></span><span id="t-round">Tour 1/2</span></div>
+  <div class="t-son" id="t-son" hidden>
+    <label>Bips <input type="range" min="0" max="100" step="5" data-vol="bips"><output></output></label>
+    <label>Voix <input type="range" min="0" max="100" step="5" data-vol="voix"><output></output></label>
+    <label>Musique <input type="range" min="0" max="100" step="5" data-vol="musique"><output></output></label>
+  </div>
   <div class="t-mid">
     <span class="t-phase" id="t-phase">PRÉPARE-TOI</span>
     <p class="t-name" id="t-name">Pompes classiques</p>
@@ -1318,6 +1323,23 @@ function taire() { clearTimeout(voixTimer); try { speechSynthesis.cancel(); } ca
 function majBoutonVoix() { const b = document.getElementById("t-voice"); if (b) { b.textContent = voixOn ? "🗣️ On" : "🗣️ Off"; b.setAttribute("aria-pressed", voixOn); } }
 
 function majBoutonMusique() { const b = document.getElementById("t-music"); if (b) { b.textContent = ambiance.actif() ? "🎵 On" : "🎵 Off"; b.setAttribute("aria-pressed", ambiance.actif()); } }
+
+/* ---------- Curseurs de volume (bouton 🔊 du timer) ---------- */
+document.querySelectorAll("#t-son input[data-vol]").forEach(inp => {
+  const cle = inp.dataset.vol, out = inp.nextElementSibling;
+  const maj = () => { out.textContent = inp.value + " %"; };
+  inp.value = Math.round(vols[cle] * 100); maj();
+  inp.oninput = () => {
+    vols[cle] = inp.value / 100; maj(); sauverVols();
+    if (cle === "bips") { if (audio && audio._volBips) audio._volBips.gain.value = vols.bips; bip(880, 0.1, 0.35); }
+    if (cle === "musique") ambiance.regler();
+  };
+  if (cle === "voix") inp.onchange = () => { const v = voixOn; voixOn = true; dire("Voix"); voixOn = v; };
+});
+document.getElementById("t-vol").onclick = e => {
+  const p = document.getElementById("t-son"), ouvert = p.hidden;
+  p.hidden = !ouvert; e.currentTarget.setAttribute("aria-expanded", ouvert);
+};
 
 /* ---------- Timer ---------- */
 const T = id => document.getElementById(id);
