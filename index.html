@@ -351,7 +351,7 @@ nav button[aria-selected="true"] svg { animation: pop .3s ease-out; }
     <div class="carte-liste" id="a-faire"></div>
     <div class="label" id="l-fait" hidden>Fait</div>
     <div class="carte-liste" id="faits" hidden></div>
-    <details class="autres" id="autres-wrap" hidden><summary>Autres séances</summary><div class="carte-liste" id="autres"></div></details>
+    <details class="autres" id="autres-wrap" hidden><summary>Exercices facultatifs</summary><div class="carte-liste" id="autres"></div></details>
   </section>
 
   <section data-tab="programme" hidden>
@@ -424,7 +424,7 @@ nav button[aria-selected="true"] svg { animation: pop .3s ease-out; }
    CATALOGUE — pour ajouter une activité ou une catégorie, c'est ici.
    type "circuit" : séance avec timer (effort / récup / tours / exos)
    type "sortie"  : activité à cocher (info = ce qu'on fait)
-   parSemaine     : combien de fois par semaine (1 par défaut)
+   parSemaine     : combien de fois par semaine (1 par défaut, 0 = facultatif)
    famille        : "pousser" / "tirer" / "autre" (sert à la suggestion du jour)
    exo            : [nom, consigne, durée en s (facultatif), photo (facultatif, sinon table PHOTOS)]
    ===================================================================== */
@@ -535,7 +535,7 @@ const ACTIVITES = [
     desc: "Pars lentement et marche dans les montées. Une plus longue de temps en temps, si le genou va bien." },
   // 3e élément d'un exo = sa durée propre en secondes (sinon : l'effort de la séance)
   { id: "reeduc-epaule", nom: "Rééducation épaule", cat: "reeduc", type: "circuit", famille: "autre", materiel: "Élastique",
-    parSemaine: 3, effort: 45, recup: 20, tours: 3, warm: 60,
+    parSemaine: 0, effort: 45, recup: 20, tours: 3, warm: 60, // 0 = facultatif
     note: "Douleur jusqu'à 3/10 : ok. Au-delà : stop. Si ça ne va pas mieux d'ici 3-4 semaines, ou si tu as mal la nuit, va voir un kiné ou un médecin.",
     echauffement: "Rotations d'épaules lentes, bras le long du corps, puis quelques rotations externes sans élastique.", exos: [
     ["Tirage arrière", "Assis, élastique autour des pieds : tire les coudes en arrière, serre les omoplates 1 s, sans hausser les épaules. Environ 15 répétitions.", 45],
@@ -686,7 +686,7 @@ function objectifsPlan() {
 }
 function objectif(a) {
   const o = objectifsPlan();
-  return a.id in o ? o[a.id] : (a.parSemaine || 1);
+  return a.id in o ? o[a.id] : (a.parSemaine ?? 1);
 }
 // Textes des sorties qui suivent la semaine du plan
 function infoAct(a) {
