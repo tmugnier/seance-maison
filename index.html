@@ -423,6 +423,7 @@ nav button[aria-selected="true"] svg { animation: pop .3s ease-out; }
    parSemaine     : combien de fois par semaine (1 par défaut, 0 = facultatif)
    famille        : "pousser" / "tirer" / "autre" (sert à la suggestion du jour)
    exo            : [nom, consigne, durée en s (facultatif)]
+   echauffement   : mouvements à faire avant la séance, [nom, consigne, durée en s]
    ===================================================================== */
 const CATEGORIES = [
   { id: "muscu", nom: "Musculation", icone: "💪", desc: "Séances avec timer" },
@@ -433,7 +434,12 @@ const CATEGORIES = [
 
 const ACTIVITES = [
   { id: "pecs", nom: "Pecs", cat: "muscu", type: "circuit", famille: "pousser", materiel: "Poids du corps", effort: 30, recup: 30, tours: 2,
-    echauffement: "Grands cercles de bras, ouvre et ferme la poitrine, puis 5 pompes sur les genoux.", exos: [
+    echauffement: [
+      ["Grands cercles de bras", "Bras tendus, 10 s vers l'avant, puis 10 s vers l'arrière.", 20],
+      ["Ouvre et ferme la poitrine", "Écarte les bras en grand, puis croise-les devant toi.", 20],
+      ["Pompes contre un mur", "Mains au mur à hauteur de poitrine, corps droit.", 20],
+      ["Pompes sur les genoux", "Lentement, sans aller jusqu'à la fatigue.", 20]
+    ], exos: [
     ["Pompes classiques", "Mains largeur d'épaules, descente contrôlée."],
     ["Pompes mains décollées", "Poitrine au sol, décolle les mains, puis repousse."],
     ["Pompes serrées", "Mains rapprochées, pour les triceps."],
@@ -441,13 +447,25 @@ const ACTIVITES = [
     ["Pompes touché d'épaule", "En haut, touche l'épaule opposée en alternant."]
   ]},
   { id: "dos", nom: "Dos", cat: "muscu", type: "circuit", famille: "tirer", materiel: "Barre de traction + haltère", effort: 30, recup: 30, tours: 5,
-    echauffement: "Rotations d'épaules, rapproche les omoplates, puis suspends-toi 10 s à la barre.", exos: [
+    echauffement: [
+      ["Rotations d'épaules", "Roule les épaules vers l'arrière, en grands cercles lents.", 20],
+      ["Serre les omoplates", "Coudes pliés, tire-les vers l'arrière, tiens 1 s, relâche.", 20],
+      ["Dos rond, dos creux", "À quatre pattes, arrondis le dos, puis creuse-le doucement.", 20],
+      ["Suspension à la barre", "Pieds en appui au sol si besoin, épaules actives, sans forcer.", 20]
+    ], exos: [
     ["Tractions", "Bras tendus, tire jusqu'à passer le menton au-dessus de la barre, redescends contrôlé."],
     ["Tractions", "Bras tendus, tire jusqu'à passer le menton au-dessus de la barre, redescends contrôlé."],
     ["Rowing haltère", "Buste penché, dos droit, tire l'haltère vers la hanche en serrant l'omoplate."]
   ]},
   { id: "epaules", nom: "Épaules", cat: "muscu", type: "circuit", famille: "pousser", materiel: "Haltères", effort: 45, recup: 15, tours: 1,
-    echauffement: "Cercles de bras avant/arrière, rotations d'épaules, puis 10 élévations sans poids.", exos: [
+    echauffement: [
+      ["Rotations d'épaules", "Bras relâchés, roule les épaules vers l'arrière, lentement.", 20],
+      ["Petits cercles de bras", "Bras écartés sur les côtés, petits cercles, 10 s dans chaque sens.", 20],
+      ["Grands cercles de bras", "10 s vers l'avant, puis 10 s vers l'arrière, sans à-coups.", 20],
+      ["Coudes au corps, ouvre les mains", "Coudes pliés à 90° contre toi, écarte les mains vers l'extérieur, puis reviens.", 20],
+      ["Élévations sans poids", "Monte les bras sur les côtés jusqu'aux épaules, puis redescends.", 20],
+      ["Développé sans poids", "Pousse les mains vers le plafond, puis ramène-les aux épaules.", 20]
+    ], exos: [
     ["Développé debout", "Pousse les deux haltères au-dessus de la tête."],
     ["Élévations latérales", "Les deux bras en même temps, coudes légèrement fléchis, monte sur les côtés."],
     ["Développé debout", "Pousse les deux haltères au-dessus de la tête."],
@@ -461,7 +479,12 @@ const ACTIVITES = [
     ["Oiseau debout", "Buste penché à 45°, dos droit, écarte les bras sur les côtés."]
   ]},
   { id: "biceps", nom: "Biceps", cat: "muscu", type: "circuit", famille: "tirer", materiel: "Haltères", effort: 45, recup: 15, tours: 2,
-    echauffement: "Rotations des poignets, flexions des bras sans poids, puis 10 curls très légers.", exos: [
+    echauffement: [
+      ["Rotations des poignets", "Mains jointes, tourne les poignets dans les deux sens.", 20],
+      ["Rotations d'épaules", "Roule les épaules vers l'arrière, lentement.", 20],
+      ["Plie et tends les bras", "Sans poids, amplitude complète.", 20],
+      ["Curls très légers", "Haltères légers ou mains vides, mouvement lent.", 20]
+    ], exos: [
     ["Curl classique", "Paumes vers le haut, coudes fixes."],
     ["Curl marteau", "Paumes face à face."],
     ["Curl inversé", "Paumes vers le bas, pour les avant-bras."],
@@ -469,7 +492,12 @@ const ACTIVITES = [
     ["Curl coudes en arrière", "Coudes un peu derrière le corps, pour l'étirement."]
   ]},
   { id: "triceps", nom: "Triceps", cat: "muscu", type: "circuit", famille: "pousser", materiel: "Haltères + machine à dips", effort: 45, recup: 15, tours: 2,
-    echauffement: "Cercles de bras, extensions des bras au-dessus de la tête, puis 5 pompes serrées sur les genoux.", exos: [
+    echauffement: [
+      ["Grands cercles de bras", "10 s vers l'avant, puis 10 s vers l'arrière.", 20],
+      ["Rotations des poignets", "Mains jointes, tourne les poignets dans les deux sens.", 20],
+      ["Extensions sans poids", "Coudes vers le plafond, tends les bras, puis plie-les.", 20],
+      ["Pompes serrées sur les genoux", "Mains rapprochées, lentement, sans te fatiguer.", 20]
+    ], exos: [
     ["Dips à la machine", "Mains sur les barres, buste droit, descends jusqu'à coudes à 90° puis repousse."],
     ["Kickbacks", "Buste penché, tends les bras vers l'arrière."],
     ["Pompes serrées", "Mains rapprochées, sur les pieds ou les genoux."],
@@ -477,11 +505,21 @@ const ACTIVITES = [
     ["Pompes serrées", "Mains rapprochées, sur les pieds ou les genoux."]
   ]},
   { id: "trapezes", nom: "Trapèzes", cat: "muscu", type: "circuit", famille: "tirer", materiel: "Haltères", effort: 45, recup: 15, tours: 10,
-    echauffement: "Haussements d'épaules sans poids, rotations d'épaules avant/arrière.", exos: [
+    echauffement: [
+      ["Rotations d'épaules", "Roule les épaules, 10 s vers l'arrière, puis 10 s vers l'avant.", 20],
+      ["Tête sur les côtés", "Oreille vers l'épaule, un côté puis l'autre, sans forcer.", 20],
+      ["Serre les omoplates", "Coudes pliés, tire-les vers l'arrière, tiens 1 s, relâche.", 20],
+      ["Haussements sans poids", "Monte les épaules vers les oreilles, puis redescends lentement.", 20]
+    ], exos: [
     ["Shrugs", "Un haltère dans chaque main, bras tendus : monte les épaules vers les oreilles, tiens 1 s, redescends lentement."]
   ]},
   { id: "cou", nom: "Cou", cat: "muscu", type: "circuit", famille: "autre", materiel: "Poids du corps", effort: 30, recup: 0, tours: 3,
-    echauffement: "Oui / non lentement, oreille vers l'épaule de chaque côté, sans forcer.", exos: [
+    echauffement: [
+      ["Oui lentement", "Baisse le menton vers la poitrine, puis relève la tête.", 20],
+      ["Non lentement", "Regarde à gauche, puis à droite, sans forcer.", 20],
+      ["Tête sur les côtés", "Oreille vers l'épaule, un côté puis l'autre.", 20],
+      ["Rotations d'épaules", "Roule les épaules vers l'arrière, en relâchant le cou.", 20]
+    ], exos: [
     ["Pont de nuque", "Sur le dos, lève le bassin et mets ton poids sur l'arrière de la tête. Monte en douceur."],
     ["Poussée latérale (gauche)", "Main sur le côté gauche de la tête : pousse la tête contre la main, sans bouger."],
     ["Poussée latérale (droite)", "Même chose côté droit."],
@@ -490,15 +528,23 @@ const ACTIVITES = [
   { id: "velo", nom: "Vélo", cat: "ext", type: "sortie", materiel: "Vélo", info: "Sortie d'environ 5 km",
     desc: "Fais ta sortie (avec ton appli GPS si tu veux), puis coche-la ici." },
   { id: "course", nom: "Course fractionnée", cat: "ext", type: "circuit", famille: "autre", materiel: "Chaussures de course",
-    warm: 300, effort: 60, recup: 60, tours: 8, recupTxt: "Trotte doucement pour récupérer.",
-    echauffement: "Footing très tranquille pendant 5 minutes, tu dois pouvoir parler facilement.", exos: [
+    effort: 60, recup: 60, tours: 8, recupTxt: "Trotte doucement pour récupérer.",
+    echauffement: [
+      ["Footing très tranquille", "Tu dois pouvoir parler facilement.", 240],
+      ["Montées de genoux", "Petites foulées en levant les genoux, sans forcer.", 30],
+      ["Talons-fesses", "Petites foulées, talons vers les fesses.", 30]
+    ], exos: [
     ["Course rapide", "Allure soutenue : tu peux dire quelques mots, pas tenir une conversation."]
   ]},
   // Trail : les objectifs de la semaine (parSemaine) et les textes des sorties suivent PLAN_TRAIL, plus bas
   { id: "renfo-genou", nom: "Renfo genou", cat: "trail", type: "circuit", famille: "autre", materiel: "Marche + élastique",
-    parSemaine: 3, effort: 40, recup: 15, tours: 3, warm: 90,
+    parSemaine: 3, effort: 40, recup: 15, tours: 3,
     note: "Douleur jusqu'à 3/10 : ok. Au-delà : stop, ou fais l'exo en plus petite amplitude. Les 2 premières semaines, 2 tours suffisent. Va voir un kiné du sport si la douleur persiste malgré le programme, ou tout de suite si ton genou gonfle, se bloque ou lâche.",
-    echauffement: "Marche sur place ou monte et descends l'escalier tranquillement, puis 10 demi-squats lents sans poids.", exos: [
+    echauffement: [
+      ["Marche sur place", "Tranquille, en balançant les bras.", 45],
+      ["Balancers de jambe", "Main au mur, balance une jambe d'avant en arrière. Change à la moitié.", 20],
+      ["Demi-squats lents", "Sans poids, descends un peu, puis remonte.", 25]
+    ], exos: [
     ["Pont fessier sur une jambe (gauche)", "Sur le dos, pied gauche à plat, jambe droite tendue en l'air : pousse dans le talon gauche pour monter le bassin, tiens 2 s en haut, redescends lentement. Bassin bien horizontal.", 30],
     ["Pont fessier sur une jambe (droite)", "Même chose en poussant sur le pied droit, jambe gauche en l'air.", 30],
     ["Step-down lent (gauche)", "Debout sur la marche sur la jambe gauche : descends le talon droit vers le sol en 3 s, puis remonte. Genou gauche aligné avec le 2e orteil, sans rentrer. Marche de 10-15 cm, 15-20 cm dès la semaine 6.", 30],
@@ -510,9 +556,13 @@ const ACTIVITES = [
     ["Mollets à la marche", "Avant des pieds sur la marche, main droite au mur : monte sur les pointes, puis redescends le talon sous la marche en 3 s. Dès la semaine 6 : une jambe à la fois, en alternant.", 40]
   ]},
   { id: "renfo-trail", nom: "Renfo trail", cat: "trail", type: "circuit", famille: "autre", materiel: "Marche + haltères légers",
-    parSemaine: 2, effort: 40, recup: 15, tours: 3, warm: 180,
+    parSemaine: 2, effort: 40, recup: 15, tours: 3,
     note: "Douleur jusqu'à 3/10 : ok. Au-delà : stop, et reprends « Renfo genou » quelques jours. Haltères toujours le long du corps, jamais au-dessus de la tête. Va voir un kiné du sport si la douleur persiste, ou tout de suite si ton genou gonfle, se bloque ou lâche.",
-    echauffement: "2 min de montées et descentes d'escalier à rythme léger, puis 10 fentes arrière sans poids et 10 montées sur pointes.", exos: [
+    echauffement: [
+      ["Montées et descentes d'escalier", "Rythme léger, pose bien tout le pied.", 120],
+      ["Fentes arrière sans poids", "Recule une jambe, descends doucement, puis alterne.", 30],
+      ["Montées sur pointes", "Monte sur la pointe des pieds, puis redescends lentement.", 30]
+    ], exos: [
     ["Réceptions depuis la marche", "Depuis une marche basse, descends en petit saut et atterris sur les deux pieds sans bruit, genoux fléchis et alignés. Remonte en marchant. Si le step-down fait mal, saute cet exo.", 40],
     ["Step-down haut (gauche)", "Sur la jambe gauche, marche haute (20-25 cm) : descends le talon droit vers le sol en 4 s, bassin bien horizontal, puis remonte.", 30],
     ["Step-down haut (droite)", "Même chose sur la jambe droite.", 30],
@@ -531,9 +581,13 @@ const ACTIVITES = [
     desc: "Pars lentement et marche dans les montées. Une plus longue de temps en temps, si le genou va bien." },
   // 3e élément d'un exo = sa durée propre en secondes (sinon : l'effort de la séance)
   { id: "reeduc-epaule", nom: "Rééducation épaule", cat: "reeduc", type: "circuit", famille: "autre", materiel: "Élastique",
-    parSemaine: 0, effort: 45, recup: 20, tours: 3, warm: 60, // 0 = facultatif
+    parSemaine: 0, effort: 45, recup: 20, tours: 3, // 0 = facultatif
     note: "Douleur jusqu'à 3/10 : ok. Au-delà : stop. Si ça ne va pas mieux d'ici 3-4 semaines, ou si tu as mal la nuit, va voir un kiné ou un médecin.",
-    echauffement: "Rotations d'épaules lentes, bras le long du corps, puis quelques rotations externes sans élastique.", exos: [
+    echauffement: [
+      ["Rotations d'épaules", "Bras le long du corps, lentement vers l'arrière.", 20],
+      ["Serre les omoplates", "Doucement, tiens 1 s, puis relâche.", 20],
+      ["Rotations externes sans élastique", "Coude plié contre toi, écarte la main vers l'extérieur, puis reviens.", 20]
+    ], exos: [
     ["Tirage arrière", "Assis, élastique autour des pieds : tire les coudes en arrière, serre les omoplates 1 s, sans hausser les épaules. Environ 15 répétitions.", 45],
     ["Rotation externe coudes collés", "Élastique autour des mains, coudes collés au corps : écarte les mains et tiens 5 s. Environ 10 répétitions.", 60],
     ["Montées de bras à l'élastique", "Écarte les bras jusqu'à l'horizontale, l'élastique t'aide à finir. Si ça tire en haut, arrête-toi à hauteur d'épaule.", 45],
@@ -1323,7 +1377,7 @@ document.getElementById("t-vol").onclick = e => {
 const T = id => document.getElementById(id);
 let run = null, wake = null;
 function etapes(a) {
-  const c = cfg(a), out = [{ phase: "warm", sec: a.warm || 60, ex: 0, tour: 1 }, { phase: "prep", sec: 5, ex: 0, tour: 1 }];
+  const c = cfg(a), out = [...a.echauffement.map((e, i) => ({ phase: "warm", sec: e[2], ex: 0, tour: 1, mvt: i })), { phase: "prep", sec: 5, ex: 0, tour: 1 }];
   for (let t = 1; t <= c.tours; t++) a.exos.forEach((e, i) => {
     out.push({ phase: "effort", sec: e[2] || c.effort, ex: i, tour: t });
     const last = t === c.tours && i === a.exos.length - 1;
@@ -1355,10 +1409,14 @@ function demarrerEtape() {
     const nx = run.steps[nextIdx];
     T("t-next").innerHTML = nx ? "Ensuite : <b>" + esc(s.exos[nx.ex][0]) + "</b>" : "<b>Dernier exercice !</b>";
   } else T("t-next").textContent = ""; // pas de consigne : Tom connaît ses exercices
-  if (st.phase === "warm") T("t-name").textContent = "Échauffement";
+  const mvt = st.phase === "warm" ? s.echauffement[st.mvt] : null; // échauffement : le mouvement à faire et comment
+  if (mvt) {
+    T("t-name").textContent = mvt[0]; T("t-next").textContent = mvt[1];
+    T("t-round").textContent = "Mouvement " + (st.mvt + 1) + "/" + s.echauffement.length;
+  }
   // Effort : double bip aigu · Récup : bip grave long
   // Voix (après les bips pour ne pas se chevaucher)
-  if (st.phase === "warm") dire("Échauffement");
+  if (mvt) dire((st.mvt === 0 ? "Échauffement. " : "") + mvt[0] + ". " + mvt[1]);
   else if (st.phase === "prep") dire("Prêt ? C'est parti.");
   else if (st.phase === "effort") dire(s.exos[st.ex][0], 750);
   else if (st.phase === "rest") { const nx = run.steps[nextIdx]; dire("Récupération." + (nx ? " Ensuite : " + s.exos[nx.ex][0] + "." : ""), 1150); }
