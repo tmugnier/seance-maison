@@ -131,7 +131,6 @@ ol.exos { list-style: none; margin: 0; padding: 0; counter-reset: ex; display: f
 ol.exos li { counter-increment: ex; display: flex; gap: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
 ol.exos li::before { content: counter(ex); font-family: var(--display); font-weight: 600; color: var(--accent); min-width: 1.2em; }
 ol.exos li div { min-width: 0; flex: 1; }
-.ex-photo { flex: none; align-self: flex-start; width: 72px; height: 48px; object-fit: cover; border-radius: 8px; background: #FFFFFF; border: 1px solid var(--line); }
 ol.exos p { margin: 2px 0 0; color: var(--muted); font-size: 0.88rem; }
 .big { display: block; width: 100%; border: 0; border-radius: 16px; background: var(--accent); color: var(--on-color); font: 600 1.1rem var(--body); padding: 16px; margin-top: 20px; }
 
@@ -284,8 +283,6 @@ nav button[aria-selected="true"] { color: var(--accent); }
 #timer[data-phase="effort"] .t-phase { background: var(--accent); color: var(--on-color); }
 #timer[data-phase="rest"] .t-phase { background: var(--rest); color: var(--on-color); }
 .t-name { font-family: var(--display); font-weight: 800; font-size: clamp(1.8rem, 9vw, 3.2rem); line-height: 1.05; text-wrap: balance; margin: 8px 0 0; }
-.t-photo { flex: none; height: min(20vh, 170px); aspect-ratio: 3 / 2; max-width: 100%; object-fit: contain; border-radius: 14px; background: #FFFFFF; }
-@media (max-height: 560px) { .t-photo { display: none; } }
 .t-time { font-family: var(--display); font-weight: 800; font-size: clamp(4.5rem, 26vw, 10rem); line-height: 1; font-variant-numeric: tabular-nums; }
 .t-next { color: var(--muted); font-size: 1rem; }
 .t-next b { color: var(--fg); }
@@ -402,7 +399,6 @@ nav button[aria-selected="true"] svg { animation: pop .3s ease-out; }
   <div class="t-mid">
     <span class="t-phase" id="t-phase">PRÉPARE-TOI</span>
     <p class="t-name" id="t-name">Pompes classiques</p>
-    <img class="t-photo" id="t-photo" alt="" loading="lazy" hidden>
     <div class="t-time" id="t-time">5</div>
     <div class="t-prog" aria-hidden="true"><i id="t-prog"></i></div>
     <div class="t-next" id="t-next"></div>
@@ -426,7 +422,7 @@ nav button[aria-selected="true"] svg { animation: pop .3s ease-out; }
    type "sortie"  : activité à cocher (info = ce qu'on fait)
    parSemaine     : combien de fois par semaine (1 par défaut, 0 = facultatif)
    famille        : "pousser" / "tirer" / "autre" (sert à la suggestion du jour)
-   exo            : [nom, consigne, durée en s (facultatif), photo (facultatif, sinon table PHOTOS)]
+   exo            : [nom, consigne, durée en s (facultatif)]
    ===================================================================== */
 const CATEGORIES = [
   { id: "muscu", nom: "Musculation", icone: "💪", desc: "Séances avec timer" },
@@ -630,24 +626,6 @@ const TRAIL_TEXTES = {
     { titre: "Le vélo peut-il régler le problème ?", texte: "Pas à lui seul. Le vélo entretient ton cardio sans chocs et muscle tes quadriceps : il aide et soulage ton genou. Mais il ne travaille pas le freinage en descente, justement ce qui fait mal en trail : pour ça, il faut le renfo et une reprise progressive de la course." }
   ]
 };
-/* Photos des exercices (app-sport/img/<Nom>_0.jpg = départ, _1.jpg = arrivée).
-   Seulement quand la photo montre vraiment le même mouvement. */
-const PHOTOS = {
-  "Pompes classiques": "Pushups",
-  "Pompes lentes": "Pushups",
-  "Pompes serrées": "Push-Ups_-_Close_Triceps_Position",
-  "Tractions": "Pullups",
-  "Développé debout": "Standing_Dumbbell_Press",
-  "Élévations latérales": "Side_Lateral_Raise",
-  "Élévations frontales alternées": "Front_Dumbbell_Raise",
-  "Curl classique": "Dumbbell_Bicep_Curl",
-  "Curl marteau": "Hammer_Curls",
-  "Curl inversé": "Standing_Dumbbell_Reverse_Curl",
-  "Kickbacks": "Tricep_Dumbbell_Kickback",
-  "Shrugs": "Dumbbell_Shrug"
-};
-const photoExo = e => e[3] || PHOTOS[e[0]] || null; // 4e élément d'un exo (facultatif) = nom de la photo
-
 const act = id => ACTIVITES.find(a => a.id === id);
 const parCat = c => ACTIVITES.filter(a => a.cat === c);
 
@@ -1353,20 +1331,6 @@ function etapes(a) {
   });
   return out;
 }
-/* Photo de l'exercice dans le timer : départ (_0) et arrivée (_1) alternent pour montrer le mouvement */
-let photoTimer = null, photoCourante = null;
-function montrerPhoto(e) {
-  const img = T("t-photo"), p = e ? photoExo(e) : null;
-  if (e) img.alt = "Mouvement : " + e[0];
-  if (p && p === photoCourante) return; // même exo (récup → effort) : on laisse tourner
-  clearInterval(photoTimer); photoTimer = null; photoCourante = p;
-  if (!p) { img.hidden = true; img.removeAttribute("src"); return; }
-  const srcs = ["img/" + p + "_0.jpg", "img/" + p + "_1.jpg"]; let k = 0;
-  try { new Image().src = srcs[1]; } catch (err) {} // charge la 2e photo en avance
-  img.alt = "Mouvement : " + e[0]; img.src = srcs[0]; img.hidden = false;
-  photoTimer = setInterval(() => { k = 1 - k; img.src = srcs[k]; }, 1200);
-}
-T("t-photo").onerror = () => montrerPhoto(null); // photo absente : on n'affiche rien
 async function garderEcran() { try { wake = await navigator.wakeLock?.request("screen"); } catch (e) { wake = null; } }
 function lancer(id) {
   const a = act(id); if (!a || a.type !== "circuit") return;
@@ -1387,7 +1351,6 @@ function demarrerEtape() {
   const nextIdx = run.steps.findIndex((x, j) => j > run.i && x.phase === "effort");
   const shownEx = st.phase === "rest" && run.steps[nextIdx] ? run.steps[nextIdx].ex : st.ex;
   T("t-name").textContent = s.exos[shownEx][0];
-  montrerPhoto(st.phase === "warm" ? null : s.exos[shownEx]); // effort : l'exo en cours · récup / prépare-toi : celui qui arrive
   if (st.phase === "effort") {
     const nx = run.steps[nextIdx];
     T("t-next").innerHTML = nx ? "Ensuite : <b>" + esc(s.exos[nx.ex][0]) + "</b>" : "<b>Dernier exercice !</b>";
@@ -1437,7 +1400,7 @@ function finir() {
   const s = run.s, duree = Math.round((Date.now() - run.debut) / 1000);
   decalage = 0; ajouter(s.id, 1); ambiance.stop(); dire("Séance terminée. Bravo !", 700);
   bip(1046, 0.2, 0.4); setTimeout(() => bip(1318, 0.4, 0.4), 220);
-  T("timer").dataset.phase = "rest"; montrerPhoto(null);
+  T("timer").dataset.phase = "rest";
   T("t-phase").textContent = "TERMINÉ"; T("t-name").textContent = s.nom + " ✅";
   T("t-time").textContent = "Bravo";
   T("t-next").textContent = "";
@@ -1448,7 +1411,7 @@ function finir() {
 }
 function fermer() {
   if (run) cancelAnimationFrame(run.raf);
-  couperMuet(); ambiance.stop(); montrerPhoto(null); if (!(run && run.fini)) taire();
+  couperMuet(); ambiance.stop(); if (!(run && run.fini)) taire();
   run = null; sortir(T("timer"), "ferme", () => { T("timer").hidden = true; T("t-cancel").hidden = false; T("t-quit").textContent = "Quitter la séance"; });
   try { wake && wake.release(); } catch (e) {} wake = null;
 }
